@@ -13,8 +13,8 @@ model User {
   name String
   email String @unique
   password String
-  createdAt DateTime
-  updateAt DateTime
+  createdAt DateTime @default(now())
+  updateAt DateTime @updatedAt
 
   notifications Notification[]
 
