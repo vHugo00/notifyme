@@ -3,6 +3,7 @@ import { IsEmail, IsNotEmpty, MaxLength, MinLength } from 'class-validator';
 
 export class CreateUserDto {
   @ApiProperty({ example: 'João Silva' })
+  @IsNotEmpty()
   @MinLength(2)
   name: string;
 
