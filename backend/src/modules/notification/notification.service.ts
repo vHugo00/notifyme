@@ -1,10 +1,14 @@
 import { PrismaService } from '@/common/prisma/prisma.service';
 import { Injectable } from '@nestjs/common';
 import { CreateNotificationDto } from './dto/create-notification.dto';
+import { AmqpConnection } from '@golevelup/nestjs-rabbitmq';
 
 @Injectable()
 export class NotificationService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private amqpConnection: AmqpConnection,
+  ) {}
 
   async createNotication(userId: string, dto: CreateNotificationDto) {
     const { title, message, scheduledAt } = dto;
@@ -24,7 +28,14 @@ export class NotificationService {
       return 'Invalido';
     }
 
-    return { message: `Notificação criada com sucesso` };
+    await this.amqpConnection.publish('notifications', 'notification.created', {
+      notificationId: notification.id,
+      title: notification.title,
+      message: notification.message,
+      status: notification.status,
+    });
+
+    return notification;
   }
 
   async findAll(userId: string) {

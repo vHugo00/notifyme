@@ -4,6 +4,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { PrismaModule } from './common/prisma/prisma.module';
 import { NotificationModule } from './modules/notification/notification.module';
 import { envSchema } from './env';
+import { RabbitmqModule } from './common/rabbitmq/rabbitmq.module';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { envSchema } from './env';
     AuthModule,
     PrismaModule,
     NotificationModule,
+    RabbitmqModule,
   ],
   controllers: [],
   providers: [],

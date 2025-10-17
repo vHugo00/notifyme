@@ -15,14 +15,12 @@ export class NotificationController {
   @Post()
   create(@CurrentUser() user: UserPayload, @Body() dto: CreateNotificationDto) {
     console.log('Usuário logado:', user);
-    // user = { sub: 'uuid-do-usuario' }
 
     return this.notificationService.createNotication(user.sub, dto);
   }
 
   @Get()
   findAll(@CurrentUser() user: UserPayload) {
-    // Extrai apenas o ID do usuário (sub) do payload JWT
     return this.notificationService.findAll(user.sub);
   }
 }
