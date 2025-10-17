@@ -39,7 +39,7 @@ model Notification {
   scheduledAt DateTime
   sentAt DateTime?
 
-  status Status
+  status Status @default(PENDING)
 
   createdAt DateTime
 
