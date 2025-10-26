@@ -1,5 +1,5 @@
 import { PrismaService } from '@/common/prisma/prisma.service';
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateNotificationDto } from './dto/create-notification.dto';
 import { AmqpConnection } from '@golevelup/nestjs-rabbitmq';
 
@@ -30,9 +30,6 @@ export class NotificationService {
 
     await this.amqpConnection.publish('notifications', 'notification.created', {
       notificationId: notification.id,
-      title: notification.title,
-      message: notification.message,
-      status: notification.status,
     });
 
     return notification;
@@ -43,5 +40,21 @@ export class NotificationService {
       where: { userId },
       orderBy: { createdAt: 'desc' },
     });
+  }
+
+  async deleteNotification(userId: string, notificationId: string) {
+    const notification = await this.prisma.notification.findUnique({
+      where: { id: notificationId },
+    });
+
+    if (!notification) {
+      throw new NotFoundException('Notification not found.');
+    }
+
+    await this.prisma.notification.delete({
+      where: { id: notificationId },
+    });
+
+    return { message: 'Notification deleted successfully' };
   }
 }

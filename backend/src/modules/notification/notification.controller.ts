@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { NotificationService } from './notification.service';
@@ -22,5 +30,16 @@ export class NotificationController {
   @Get()
   findAll(@CurrentUser() user: UserPayload) {
     return this.notificationService.findAll(user.sub);
+  }
+
+  @Delete(':id')
+  delete(
+    @CurrentUser() user: UserPayload,
+    @Param('id') notificationId: string,
+  ) {
+    return this.notificationService.deleteNotification(
+      user.sub,
+      notificationId,
+    );
   }
 }
