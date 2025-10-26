@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id String @id @default(uuid())
+  name String
+  email String @unique
+  password String
+  createdAt DateTime @default(now())
+  updateAt DateTime @updatedAt
+
+  notifications Notification[]
+
+  @@map("user")
+}
+
+enum Status {
+  PENDING
+  SENT
+  FAILED
+}
+
+model Notification {
+  id String @id @default(uuid())
+
+  userId String
+  user User @relation(fields: [userId], references: [id])
+
+  title String
+  message String
+
+  scheduledAt DateTime
+  sentAt DateTime?
+
+  status Status @default(PENDING)
+
+  createdAt DateTime
+
+  @@map("notification")
+}
