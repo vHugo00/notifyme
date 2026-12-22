@@ -9,7 +9,7 @@ A notification service built with NestJS, Prisma, PostgreSQL and RabbitMQ. Users
 3. The worker claims the notification by changing it to `PROCESSING`, so repeated messages never send the same e-mail twice.
 4. The worker sends the e-mail and marks the notification as `SENT`, or as `FAILED` if the e-mail could not be sent.
 
-If the queue is unavailable, notifications stay `PENDING` and go out when it comes back.
+If the queue is unavailable, notifications stay `PENDING` and go out when it comes back. A published notification that nobody processes is published again after 5 minutes.
 
 ## Getting started
 
@@ -103,7 +103,8 @@ yarn build
 ## Limitations
 
 - Failed e-mails are not retried.
-- If the worker stops in the middle of a send, that notification stays as `PROCESSING`.
+- If the worker stops or loses the database in the middle of a send, that notification stays as `PROCESSING`.
+- E-mail addresses are not verified and there is no rate limiting. Add both before exposing it to the internet, or it can be used to send spam.
 - `backend` and `worker` keep their own copy of `schema.prisma`. CI fails if they differ.
 
 ## License

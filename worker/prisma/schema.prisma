@@ -38,6 +38,7 @@ model Notification {
   message String
 
   scheduledAt DateTime
+  publishedAt DateTime?
   sentAt      DateTime?
 
   status Status @default(PENDING)

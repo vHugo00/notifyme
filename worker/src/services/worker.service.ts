@@ -1,9 +1,7 @@
-import {
-  MessageHandlerErrorBehavior,
-  RabbitSubscribe,
-} from '@golevelup/nestjs-rabbitmq';
+import { RabbitSubscribe } from '@golevelup/nestjs-rabbitmq';
 import { Injectable, Logger } from '@nestjs/common';
 import { EmailService } from './email.service';
+import { discardMessage } from './discard-message';
 import { PrismaService } from './prisma.service';
 
 export const NOTIFICATIONS_EXCHANGE = 'notifications';
@@ -25,24 +23,24 @@ export class WorkerService {
     exchange: NOTIFICATIONS_EXCHANGE,
     routingKey: 'notification.due',
     queue: 'notifications.email',
-    errorBehavior: MessageHandlerErrorBehavior.NACK,
+    errorHandler: discardMessage,
   })
   async handleNotificationDue({ notificationId }: NotificationDueMessage) {
-    const { count } = await this.prisma.notification.updateMany({
-      where: { id: notificationId, status: 'PENDING' },
-      data: { status: 'PROCESSING' },
-    });
-
-    if (count === 0) {
-      return;
-    }
-
     const notification = await this.prisma.notification.findUnique({
       where: { id: notificationId },
       include: { user: { select: { email: true } } },
     });
 
     if (!notification) {
+      return;
+    }
+
+    const { count } = await this.prisma.notification.updateMany({
+      where: { id: notificationId, status: 'PENDING' },
+      data: { status: 'PROCESSING' },
+    });
+
+    if (count === 0) {
       return;
     }
 
