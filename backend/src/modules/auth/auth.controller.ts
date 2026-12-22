@@ -1,25 +1,22 @@
-import { Body, Controller, Post } from '@nestjs/common';
-import { CreateUserDto } from './dto/register.dto';
+import { Body, Controller, HttpCode, Post } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
-import { ApiTags } from '@nestjs/swagger';
-import { PrismaService } from '@/common/prisma/prisma.service';
+import { RegisterDto } from './dto/register.dto';
 
-@Controller('auth')
 @ApiTags('Authentication')
+@Controller('auth')
 export class AuthController {
-  constructor(
-    private readonly authService: AuthService,
-    private readonly prisma: PrismaService,
-  ) {}
+  constructor(private readonly authService: AuthService) {}
 
   @Post('register')
-  async register(@Body() dto: CreateUserDto) {
+  register(@Body() dto: RegisterDto) {
     return this.authService.register(dto);
   }
 
   @Post('login')
-  async login(@Body() dto: LoginDto) {
+  @HttpCode(200)
+  login(@Body() dto: LoginDto) {
     return this.authService.login(dto);
   }
 }
