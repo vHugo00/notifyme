@@ -1,60 +1,34 @@
 import { PrismaService } from '@/common/prisma/prisma.service';
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { CreateNotificationDto } from './dto/create-notification.dto';
-import { AmqpConnection } from '@golevelup/nestjs-rabbitmq';
+import type { CreateNotificationDto } from './dto/create-notification.dto';
 
 @Injectable()
 export class NotificationService {
-  constructor(
-    private prisma: PrismaService,
-    private amqpConnection: AmqpConnection,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
-  async createNotication(userId: string, dto: CreateNotificationDto) {
-    const { title, message, scheduledAt } = dto;
-
-    const notification = await this.prisma.notification.create({
-      data: {
-        userId,
-        title,
-        message,
-        scheduledAt: new Date(scheduledAt),
-        status: 'PENDING',
-        createdAt: new Date(),
-      },
+  create(
+    userId: string,
+    { title, message, scheduledAt }: CreateNotificationDto,
+  ) {
+    return this.prisma.notification.create({
+      data: { userId, title, message, scheduledAt: new Date(scheduledAt) },
     });
-
-    if (!notification) {
-      return 'Invalido';
-    }
-
-    await this.amqpConnection.publish('notifications', 'notification.created', {
-      notificationId: notification.id,
-    });
-
-    return notification;
   }
 
-  async findAll(userId: string) {
+  findAll(userId: string) {
     return this.prisma.notification.findMany({
       where: { userId },
       orderBy: { createdAt: 'desc' },
     });
   }
 
-  async deleteNotification(userId: string, notificationId: string) {
-    const notification = await this.prisma.notification.findUnique({
-      where: { id: notificationId },
+  async delete(userId: string, notificationId: string) {
+    const { count } = await this.prisma.notification.deleteMany({
+      where: { id: notificationId, userId },
     });
 
-    if (!notification) {
+    if (count === 0) {
       throw new NotFoundException('Notification not found.');
     }
-
-    await this.prisma.notification.delete({
-      where: { id: notificationId },
-    });
-
-    return { message: 'Notification deleted successfully' };
   }
 }

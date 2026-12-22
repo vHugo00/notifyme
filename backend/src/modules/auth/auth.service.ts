@@ -5,72 +5,52 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { CreateUserDto } from './dto/register.dto';
 import { compare, hash } from 'bcrypt';
+import { Prisma } from 'generated/prisma';
 import type { LoginDto } from './dto/login.dto';
+import type { RegisterDto } from './dto/register.dto';
+
+const PASSWORD_HASH_ROUNDS = 10;
+const UNIQUE_CONSTRAINT_ERROR = 'P2002';
 
 @Injectable()
 export class AuthService {
   constructor(
-    private prisma: PrismaService,
-    private jwtService: JwtService,
+    private readonly prisma: PrismaService,
+    private readonly jwtService: JwtService,
   ) {}
 
-  async register(body: CreateUserDto) {
-    const { name, email, password } = body;
+  async register({ name, email, password }: RegisterDto) {
+    const passwordHash = await hash(password, PASSWORD_HASH_ROUNDS);
 
-    const userWithSameEmail = await this.prisma.user.findUnique({
-      where: {
-        email,
-      },
-    });
+    try {
+      return await this.prisma.user.create({
+        data: { name, email, password: passwordHash },
+        select: { name: true, email: true },
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === UNIQUE_CONSTRAINT_ERROR
+      ) {
+        throw new ConflictException(
+          'User with same e-mail address already exists.',
+        );
+      }
 
-    if (userWithSameEmail) {
-      throw new ConflictException(
-        'User with same e-mail address already exists.',
-      );
+      throw error;
     }
-
-    const hashPassword = await hash(password, 8);
-
-    const user = await this.prisma.user.create({
-      data: {
-        name,
-        email,
-        password: hashPassword,
-      },
-    });
-
-    return {
-      name: user.name,
-      email: user.email,
-    };
   }
 
-  async login(body: LoginDto) {
-    const { email, password } = body;
+  async login({ email, password }: LoginDto) {
+    const user = await this.prisma.user.findUnique({ where: { email } });
 
-    const user = await this.prisma.user.findUnique({
-      where: {
-        email,
-      },
-    });
-
-    if (!user) {
+    if (!user || !(await compare(password, user.password))) {
       throw new UnauthorizedException('User credentials do not match.');
     }
-
-    const isPasswordValid = await compare(password, user.password);
-
-    if (!isPasswordValid) {
-      throw new UnauthorizedException('User credentials do not match.');
-    }
-
-    const payload = { sub: user.id, email: user.email };
-    const accessToken = await this.jwtService.signAsync(payload);
 
     return {
-      access_token: accessToken,
+      access_token: await this.jwtService.signAsync({ sub: user.id }),
     };
   }
 }

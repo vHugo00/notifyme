@@ -1,23 +1,19 @@
-import { Module } from '@nestjs/common';
-import { ConfigModule, ConfigService } from '@nestjs/config';
-import { RabbitMQModule } from '@golevelup/nestjs-rabbitmq';
 import type { Env } from '@/env';
+import { RabbitMQModule } from '@golevelup/nestjs-rabbitmq';
+import { Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+
+export const NOTIFICATIONS_EXCHANGE = 'notifications';
 
 @Module({
   imports: [
-    ConfigModule,
     RabbitMQModule.forRootAsync({
-      useFactory: (configService: ConfigService<Env, true>) => ({
-        exchanges: [
-          {
-            name: 'notifications',
-            type: 'topic',
-          },
-        ],
-        uri: configService.get('RABBITMQ_URL', { infer: true }),
-        connectionInitOptions: { wait: true },
-      }),
       inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>) => ({
+        uri: config.get('RABBITMQ_URL', { infer: true }),
+        exchanges: [{ name: NOTIFICATIONS_EXCHANGE, type: 'topic' }],
+        connectionInitOptions: { wait: true, timeout: 20_000 },
+      }),
     }),
   ],
   exports: [RabbitMQModule],

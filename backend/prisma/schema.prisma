@@ -9,12 +9,12 @@ datasource db {
 }
 
 model User {
-  id String @id @default(uuid())
-  name String
-  email String @unique
-  password String
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
   createdAt DateTime @default(now())
-  updateAt DateTime @updatedAt
+  updatedAt DateTime @updatedAt
 
   notifications Notification[]
 
@@ -23,6 +23,7 @@ model User {
 
 enum Status {
   PENDING
+  PROCESSING
   SENT
   FAILED
 }
@@ -31,17 +32,20 @@ model Notification {
   id String @id @default(uuid())
 
   userId String
-  user User @relation(fields: [userId], references: [id])
+  user   User   @relation(fields: [userId], references: [id])
 
-  title String
+  title   String
   message String
 
   scheduledAt DateTime
-  sentAt DateTime?
+  publishedAt DateTime?
+  sentAt      DateTime?
 
   status Status @default(PENDING)
 
-  createdAt DateTime
+  createdAt DateTime @default(now())
 
+  @@index([userId])
+  @@index([status, scheduledAt])
   @@map("notification")
 }

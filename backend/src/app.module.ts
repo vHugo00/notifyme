@@ -1,10 +1,9 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { AuthModule } from './modules/auth/auth.module';
-import { PrismaModule } from './common/prisma/prisma.module';
-import { NotificationModule } from './modules/notification/notification.module';
+import { ScheduleModule } from '@nestjs/schedule';
 import { envSchema } from './env';
-import { RabbitmqModule } from './common/rabbitmq/rabbitmq.module';
+import { AuthModule } from './modules/auth/auth.module';
+import { NotificationModule } from './modules/notification/notification.module';
 
 @Module({
   imports: [
@@ -12,12 +11,9 @@ import { RabbitmqModule } from './common/rabbitmq/rabbitmq.module';
       validate: (env) => envSchema.parse(env),
       isGlobal: true,
     }),
+    ScheduleModule.forRoot(),
     AuthModule,
-    PrismaModule,
     NotificationModule,
-    RabbitmqModule,
   ],
-  controllers: [],
-  providers: [],
 })
 export class AppModule {}

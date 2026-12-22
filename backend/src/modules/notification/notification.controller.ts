@@ -1,20 +1,23 @@
+import { CurrentUser } from '@/common/decorators/current-user.decorator';
 import {
   Body,
   Controller,
   Delete,
   Get,
+  HttpCode,
   Param,
+  ParseUUIDPipe,
   Post,
   UseGuards,
 } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { NotificationService } from './notification.service';
-import { CreateNotificationDto } from './dto/create-notification.dto';
-import { CurrentUser } from '@/common/decorators/current-user.decorator';
 import type { UserPayload } from '../auth/strategies/jwt.strategy';
+import { CreateNotificationDto } from './dto/create-notification.dto';
+import { NotificationService } from './notification.service';
 
 @ApiTags('Notification')
+@ApiBearerAuth()
 @Controller('notification')
 @UseGuards(JwtAuthGuard)
 export class NotificationController {
@@ -22,9 +25,7 @@ export class NotificationController {
 
   @Post()
   create(@CurrentUser() user: UserPayload, @Body() dto: CreateNotificationDto) {
-    console.log('Usuário logado:', user);
-
-    return this.notificationService.createNotication(user.sub, dto);
+    return this.notificationService.create(user.sub, dto);
   }
 
   @Get()
@@ -33,13 +34,11 @@ export class NotificationController {
   }
 
   @Delete(':id')
+  @HttpCode(204)
   delete(
     @CurrentUser() user: UserPayload,
-    @Param('id') notificationId: string,
+    @Param('id', ParseUUIDPipe) notificationId: string,
   ) {
-    return this.notificationService.deleteNotification(
-      user.sub,
-      notificationId,
-    );
+    return this.notificationService.delete(user.sub, notificationId);
   }
 }
