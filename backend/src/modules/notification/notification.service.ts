@@ -25,7 +25,7 @@ export class NotificationService {
     });
 
     if (!notification) {
-      return 'Invalido';
+      return 'Invalid';
     }
 
     await this.amqpConnection.publish('notifications', 'notification.created', {

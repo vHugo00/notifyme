@@ -1,7 +1,6 @@
 version: "3.8"
 
 services:
-  # Banco de dados PostgreSQL
   postgres:
     image: postgres:15-alpine
     container_name: notifyme-db
@@ -14,7 +13,6 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
-  # RabbitMQ (fila de mensagens)
   rabbitmq:
     image: rabbitmq:3-management-alpine
     container_name: notifyme-rabbitmq
@@ -22,55 +20,10 @@ services:
       RABBITMQ_DEFAULT_USER: admin
       RABBITMQ_DEFAULT_PASS: admin
     ports:
-      - "5672:5672" # Porta da fila
-      - "15672:15672" # Porta da interface web
+      - "5672:5672"
+      - "15672:15672"
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
-
-  # API NestJS
-  # api:
-  #   build: ./backend
-  #   container_name: notifyme-api
-  #   environment:
-  #     DATABASE_URL: postgresql://postgres:postgres@postgres:5432/notifyme
-  #     RABBITMQ_URL: amqp://admin:admin@rabbitmq:5672
-  #     JWT_SECRET: seu-secret-super-secreto
-  #   ports:
-  #     - "3000:3000"
-  #   depends_on:
-  #     - postgres
-  #     - rabbitmq
-  #   volumes:
-  #     - ./backend:/app
-  #     - /app/node_modules
-
-  # Worker (processa fila)
-  # worker:
-  #   build: ./worker
-  #   container_name: notifyme-worker
-  #   environment:
-  #     DATABASE_URL: postgresql://postgres:postgres@postgres:5432/notifyme
-  #     RABBITMQ_URL: amqp://admin:admin@rabbitmq:5672
-  #   depends_on:
-  #     - postgres
-  #     - rabbitmq
-  #   volumes:
-  #     - ./worker:/app
-  #     - /app/node_modules
-
-  # Frontend React
-  # frontend:
-  #   build: ./frontend
-  #   container_name: notifyme-frontend
-  #   environment:
-  #     VITE_API_URL: http://localhost:3000
-  #   ports:
-  #     - "5173:5173"
-  #   depends_on:
-  #     - api
-  #   volumes:
-  #     - ./frontend:/app
-  #     - /app/node_modules
 
 volumes:
   postgres_data:

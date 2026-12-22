@@ -2,11 +2,11 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IsDateString, IsNotEmpty } from 'class-validator';
 
 export class CreateNotificationDto {
-  @ApiProperty({ example: 'Promoção' })
+  @ApiProperty({ example: 'Sale' })
   @IsNotEmpty()
   title: string;
 
-  @ApiProperty({ example: 'Olá, temos uma promoção nova' })
+  @ApiProperty({ example: 'Hi, we have a new sale' })
   @IsNotEmpty()
   message: string;
 

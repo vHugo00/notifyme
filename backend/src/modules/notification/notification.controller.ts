@@ -22,8 +22,6 @@ export class NotificationController {
 
   @Post()
   create(@CurrentUser() user: UserPayload, @Body() dto: CreateNotificationDto) {
-    console.log('Usuário logado:', user);
-
     return this.notificationService.createNotication(user.sub, dto);
   }
 
